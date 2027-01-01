@@ -27,6 +27,13 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
+  /* 「ありがとう」のタブは字が緑なので、えらぶと青い面の上の緑になり、読めなかった（実測 比 1.2）。
+     えらんでいるあいだは、カードと同じ緑の面に白い字にする */
+  #thanks-tab.active { background-color: #146c43; color: #fff !important; }
+
+  /* 知らせの窓の文で、サーバーの言葉の改行をそのまま見せる */
+  .swal2-html-container { white-space: pre-line; }
+
   /* 画面いっぱいに広げるものは 100vh ではなく 100dvh を使う。
      iPad の Safari と Android の Chrome では、アドレスバーが出入りするぶん
      100vh が実際の表示領域より大きくなり、いちばん下のボタンが隠れて押せなくなる。 */

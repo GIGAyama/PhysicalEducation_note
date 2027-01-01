@@ -7,6 +7,12 @@
 const APP_NAME = '体育ノート';
 const PROPERTIES = PropertiesService.getScriptProperties();
 
+// 児童の画面にも先生の画面にも、このまま出る
+const OPEN_ERROR_MESSAGE =
+  'きろくの表を ひらけませんでした。少し待ってから、もう一度ひらいてください。何度も出るときは、先生に知らせてください。\n\n' +
+  '【先生へ】この人に、記録のスプレッドシートを「編集者」で共有してください。' +
+  '表を消してしまったときは、README の「困ったとき」を見てください。';
+
 // ==== 定義（必須シートと必須列） ====
 const DEF_MEMBERS = ['メールアドレス', '出席番号', '氏名', '権限'];
 const DEF_LOGS = ['タイムスタンプ', 'メールアドレス', '単元名', '入力タイプ', '観点', 'コメント', 'deletedAt', '宛先', '単元ID', '授業回'];
@@ -28,10 +34,12 @@ function getHealthySpreadsheet() {
   try {
     ss = SpreadsheetApp.openById(ssId);
   } catch (e) {
-    // 削除されている・権限がない場合の自己修復：自動で新規作成してリカバリする
-    ss = SpreadsheetApp.create(APP_NAME + ' データ (自動復旧)');
-    PROPERTIES.setProperty('SPREADSHEET_ID', ss.getId());
-    // 古いシート1が残るかもしれないので確保処理後に消すなどはお好みですが、ここでは最低限新規SSに置き換えます
+    // ⚠️ ここで新しいスプレッドシートを作って、差し替えないこと。
+    //    この画面は「開いた本人の権限」で動く（appsscript.json の USER_ACCESSING）。だから、
+    //    スプレッドシートをまだ共有してもらっていない子が開いただけでも、ここへ来る。
+    //    差し替えると、学級みんなの記録の置き場所が、その子のドライブの空の表に変わってしまう
+    //    （2027-01-01 まで、そうなっていた）。Google の側が一時的に不調なときも同じ。
+    throw new Error(OPEN_ERROR_MESSAGE);
   }
 
   // シートの存在確認と復旧

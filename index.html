@@ -4,6 +4,10 @@
 <head>
   <base target="_top">
   <meta charset="utf-8">
+  <!-- 公開アドレス（physicaleducation-note.giga-school.com）の一番上を開いた人を、案内のページ（about.html）へ送る。
+       このファイルは GAS の型紙なので、GitHub Pages からそのまま開いても、使える画面にならない。
+       GAS の上では、下の囲みの中は出力されない（scripts/test-app.mjs が見ている）。 -->
+  <? if (false) { ?><script>location.replace('about.html');</script><? } ?>
   <!-- viewport-fit=cover は、iPad や画面に切り欠きのある端末で
        安全領域（env(safe-area-inset-*)）を CSS から使えるようにするために要る。
        maximum-scale や user-scalable は指定しない。指定すると児童が拡大できなくなり、
@@ -95,15 +99,16 @@
                 <label class="form-label fw-bold text-primary mb-2"><i class="bi bi-bullseye"></i> <ruby>今日<rt>きょう</rt>
                   </ruby>の<ruby>学習内容<rt>がくしゅうないよう</rt></ruby>をえらぼう</label>
                 <div class="row g-2">
-                  <div class="col-8">
+                  <!-- 狭い画面では縦に並べる。横に並べたままだと「第 1 時」の数字がつぶれて見えない -->
+                  <div class="col-12 col-sm-8">
                     <select class="form-select form-select-sm border-primary" id="student-unit-select"
                       onchange="onStudentUnitChanged()">
                       <option value="" selected disabled>単元をえらぶ...</option>
                       <!-- JSでオプション生成 -->
                     </select>
                   </div>
-                  <div class="col-4">
-                    <div class="input-group input-group-sm">
+                  <div class="col-12 col-sm-4">
+                    <div class="input-group input-group-sm flex-nowrap">
                       <span class="input-group-text bg-light">第</span>
                       <select class="form-select border-primary" id="student-session-select"
                         onchange="onStudentSessionChanged()" disabled>
@@ -276,12 +281,12 @@
             <div class="col-md-6">
               <div class="card shadow-sm border-0 rounded-3 h-100">
                 <div class="card-body p-4">
-                  <div class="d-flex justify-content-between align-items-center mb-3">
+                  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <h5 class="card-title fw-bold m-0">
                       <i class="bi bi-clock-history text-info"></i> これまでの<ruby>記録<rt>きろく</rt></ruby>
                     </h5>
                     <!-- 単元フィルタとポートフォリオボタン -->
-                    <div class="d-flex gap-2">
+                    <div class="d-flex flex-wrap gap-2">
                       <select id="history-filter" class="form-select form-select-sm w-auto rounded-pill"
                         onchange="filterHistory()">
                         <option value="all">すべて</option>

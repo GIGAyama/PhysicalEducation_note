@@ -46,7 +46,9 @@
       })
       .catch(err => {
         hideLoading();
-        showError('ユーザー情報の取得に失敗しました。');
+        // サーバーが書いたわけ（共有されていない など）を、そのまま見せる。
+        // 「失敗しました」だけだと、先生が何を直せばよいか分からない
+        showError(serverMessage(err) || 'ユーザー情報の取得に失敗しました。');
       });
   }
 
@@ -290,7 +292,7 @@
       }
       const aspect = document.getElementById('goal-aspect').value;
       if (!aspect) return;
-      submitLog('事前目標', 'goal-aspect', null, 'form-goal', 'goal-alert');
+      submitLog('事前目標', aspect, '', 'form-goal', 'goal-alert');
     });
 
     const reflectForm = document.getElementById('form-reflect');
@@ -303,7 +305,7 @@
       const aspect = document.getElementById('reflect-aspect').value;
       const comment = document.getElementById('reflect-comment').value;
       if (!aspect || !comment) return;
-      submitLog('事後振り返り', 'reflect-aspect', 'reflect-comment', 'form-reflect', 'reflect-alert');
+      submitLog('事後振り返り', aspect, comment, 'form-reflect', 'reflect-alert');
     });
 
     const thanksForm = document.getElementById('form-thanks');
@@ -317,30 +319,17 @@
       const comment = document.getElementById('thanks-comment').value;
       if (!targetEmail || !comment) return;
 
-      submitLog('称賛', 'thanks-aspect', 'thanks-comment', 'form-thanks', 'thanks-alert');
+      // カードには観点をえらぶ欄が無い。友だちを支えた記録なので、観点は「支える」で残す
+      submitLog('サンクスカード', '支える', comment, 'form-thanks', null, targetEmail);
     });
   }
 
   // 汎用記録送信ロジック
-  function submitLog(type, aspectId, commentId, formId, alertId) {
+  // ⚠️ type は code.gs が記録を読み分けるときの名前と同じにすること。ちがう名前で送ると、
+  //    記録には残るのに、相手にも先生にも届かない（scripts/test-app.mjs が見ている）。
+  // alertId … 1 日に 1 回の記録で、送ったあとにフォームと入れかえて出す知らせ。何枚でも送れるカードは null
+  function submitLog(type, aspect, comment, formId, alertId, targetEmail = '') {
     const form = document.getElementById(formId);
-    if (!form.checkValidity()) {
-      form.classList.add('was-validated');
-      return;
-    }
-
-    const aspect = document.getElementById(aspectId).value;
-    const comment = commentId ? document.getElementById(commentId).value : '';
-    let targetEmail = '';
-
-    if (type === '称賛') {
-      const select = document.getElementById('thanks-target');
-      if (select.value === "") {
-        showError('送る相手を選んでください。');
-        return;
-      }
-      targetEmail = select.value;
-    }
 
     // 単元と時間の選択状態をチェック
     const selectedUnitId = document.getElementById('student-unit-select').value;
@@ -361,15 +350,14 @@
           icon: 'success', title: '送信完了！', toast: true, position: 'top-end', showConfirmButton: false, timer: 3000
         });
 
-        if (type === '称賛') {
-          form.reset();
-          form.classList.remove('was-validated');
-        } else {
+        if (alertId) {
           document.getElementById(alertId).classList.remove('d-none');
           form.classList.add('d-none');
+          loadStudentData();
+        } else {
+          form.reset();
+          form.classList.remove('was-validated');
         }
-
-        if (type !== '称賛') loadStudentData();
       })
       .catch(err => {
         hideLoading();
@@ -1250,6 +1238,11 @@
     document.querySelectorAll('button[type="submit"], .btn-primary, .btn-warning, .btn-success, .btn-outline-primary').forEach(btn => {
       btn.disabled = false;
     });
+  }
+
+  // GAS は、サーバーの言葉の前に「Error: 」などを付けて返す
+  function serverMessage(err) {
+    return String((err && err.message) || '').replace(/^(?:Error|Exception):\s*/, '');
   }
 
   function showError(message) {
