@@ -76,4 +76,12 @@ assert.throws(() => as(newcomer, (s) => s.getUserInfo()), /共有/, '先生が�
 assert.deepEqual([properties.get('SPREADSHEET_ID'), books.size], [before, 1], '記録の置き場所が、開いた子の空の表に変わった');
 assert.equal(as(teacher, (s) => s.getTeacherData()).students.length, 3);
 
+// ---- 4. 公開アドレスの一番上を開いた人は、案内のページへ送られる ----
+// index.html は GAS の型紙なので、GitHub Pages からそのまま開くと、飾りも動きも無い画面が出る。
+// ⚠️ 送る 1 行が囲みの外に出ると、GAS の画面まで送られて、だれもアプリを開けなくなる。
+const onGas = page.replace(/<\? if \(false\) \{ \?>.*?<\? \} \?>/, '');
+assert.match(page, /location\.replace\('about\.html'\)/, '案内のページへ送る 1 行が無い');
+assert.ok(fs.existsSync(new URL('../about.html', import.meta.url)), '送り先の about.html が無い');
+assert.doesNotMatch(onGas, /location\.replace/, 'GAS の画面まで、案内のページへ送られてしまう');
+
 console.log('体育ノートのテスト: ok');
